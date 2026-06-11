@@ -8,7 +8,7 @@ const server = http.createServer(app);
 // تنظیمات CORS برای اجازه دادن به هاست سی‌پنل شما برای اتصال
 const io = new Server(server, {
     cors: {
-        origin: "*", // اجازه اتصال از هر دامنه‌ای (بعداً می‌تونی دامنه خودت رو اینجا بذاری برای امنیت بیشتر)
+        origin: "*", // اجازه اتصال از هر دامنه‌ای
         methods: ["GET", "POST"]
     }
 });
@@ -54,6 +54,14 @@ io.on('connection', (socket) => {
         const rooms = Array.from(socket.rooms).filter(r => r !== socket.id);
         if (rooms.length > 0) {
             socket.to(rooms[0]).emit('opponentMoved', direction);
+        }
+    });
+
+    // بخش جدید: همگام‌سازی خوردن دونه و بزرگ شدن مار
+    socket.on('ateFood', (data) => {
+        const rooms = Array.from(socket.rooms).filter(r => r !== socket.id);
+        if (rooms.length > 0) {
+            socket.to(rooms[0]).emit('opponentAteFood', data);
         }
     });
 
